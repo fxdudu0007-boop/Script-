@@ -54,18 +54,18 @@ local function equiparArma()
     end
 end
 
--- Ataque para celular: simula toque na tela + ativa arma
+-- Ataque para mobile: toque na tela + tecla de ataque + ativar arma
 local function atacar()
     local char = LocalPlayer.Character
     if not char then return end
 
-    -- 1) Se tiver arma na mão, ativa ela
+    -- 1) Ativa arma se houver
     local tool = char:FindFirstChildOfClass("Tool")
     if tool then
         pcall(function() tool:Activate() end)
     end
 
-    -- 2) Simula toque no centro da tela (é o que funciona no seu celular)
+    -- 2) Simula toque no centro da tela (mobile)
     local camera = workspace.CurrentCamera
     local centro = Vector2.new(camera.ViewportSize.X / 2, camera.ViewportSize.Y / 2)
 
@@ -74,11 +74,10 @@ local function atacar()
         VirtualUser:ClickButton1(centro)
     end)
 
-    -- 3) Alternativa: dispara toque direto via UserInputService
+    -- 3) Simula tecla de ataque (M1/ButtonR2)
     pcall(function()
-        local UIS = game:GetService("UserInputService")
-        local input = Instance.new("InputObject")
-        -- alguns executores aceitam simular via VirtualUser; o clique acima já cobre
+        VirtualUser:CaptureController()
+        VirtualUser:KeyPress(Enum.KeyCode.ButtonR2)
     end)
 end
 
@@ -120,10 +119,7 @@ local function loopAutoFarm()
 
             local inimigoRoot = inimigoMaisProximo:FindFirstChild("HumanoidRootPart")
             if inimigoRoot then
-                -- Fica colado no NPC (offset pequeno)
                 meuRoot.CFrame = inimigoRoot.CFrame * CFrame.new(0, 1, 0)
-
-                -- Ataca 3 vezes por ciclo
                 atacar()
                 task.wait(0.1)
                 atacar()
